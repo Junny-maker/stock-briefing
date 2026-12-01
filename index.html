@@ -306,8 +306,12 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   function renderPicks() {
     const d = state.data;
     const g = d.gold;
+    if (d.picksPending) {
+      $("#picks").innerHTML = `<div class="panel" style="margin-top:22px"><p>금쪽이와 기법 판단은 15:30 종가로 15:40에 올라옵니다.</p></div>`;
+      return;
+    }
     const full = d.signals.filter((s) => s.common);  // 매수 후보 = 금쪽이 + 기법
-    let h = `<div class="section-title">매수 후보 <span>금쪽이 중 기법 해당</span></div><div class="panel">`;
+    let h = `<div class="section-title">매수 후보 <span>기법 해당, 15:30 종가 기준</span></div><div class="panel">`;
     h += full.length ? `<div class="list">` + full.map(sigRow).join("") + `</div>` : `<p>오늘은 매수 후보가 없습니다.</p>`;
     h += `</div>`;
     h += `<div class="section-title">금쪽이 <span>공통조건 충족 종목 전체</span></div><div class="panel">`;
