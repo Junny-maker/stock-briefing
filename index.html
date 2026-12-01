@@ -1,3 +1,7 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>주도테마 브리핑</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,6 +23,8 @@
   --amber: #E89A00;
   --amber-fill: #FFC233;
   --amber-weak: #FFF2CF;
+  --gold: #6A1BD1;
+  --gold-weak: #E7D8FB;
   --scrim: rgba(15, 17, 21, .42);
   --font: "IBM Plex Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
   --r-sm: 6px;
@@ -29,6 +35,7 @@
     --bg: #0E1014; --surface: #171A20; --ink: #ECEEF2; --muted: #8C93A0; --rule: #272B33;
     --up: #FF5A6D; --up-weak: rgba(255, 90, 109, .15); --down: #6592FF; --down-weak: rgba(101, 146, 255, .15);
     --amber: #FFC233; --amber-fill: #FFC233; --amber-weak: rgba(255, 194, 51, .14);
+    --gold: #C39BFF; --gold-weak: rgba(168, 112, 255, .26);
     --scrim: rgba(0, 0, 0, .6); color-scheme: dark;
   }
 }
@@ -36,6 +43,7 @@
   --bg: #0E1014; --surface: #171A20; --ink: #ECEEF2; --muted: #8C93A0; --rule: #272B33;
   --up: #FF5A6D; --up-weak: rgba(255, 90, 109, .15); --down: #6592FF; --down-weak: rgba(101, 146, 255, .15);
   --amber: #FFC233; --amber-fill: #FFC233; --amber-weak: rgba(255, 194, 51, .14);
+    --gold: #C39BFF; --gold-weak: rgba(168, 112, 255, .26);
   --scrim: rgba(0, 0, 0, .6); color-scheme: dark;
 }
 
@@ -116,13 +124,18 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .sname { font-size: 15.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sname.lead { font-weight: 700; }
-.sname.hot { text-decoration: underline; text-decoration-color: var(--amber-fill); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+/* 공통조건 충족: 행 전체를 보라색으로 */
+.stock.common { box-shadow: inset 0 0 0 2px var(--gold); }
+.stock.common .bar { background: var(--gold-weak); top: 2px; bottom: 2px; }
+.stock.common .sname { color: var(--gold); font-weight: 700; font-size: 17px; }
+.stock.common .ssub { color: var(--gold); font-weight: 700; font-size: 14.5px; }
+.stock.common + .stock.common { margin-top: 5px; }
 .srate { font-size: 15.5px; font-weight: 700; text-align: right; }
 .ssub { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 4px; font-size: 12.5px; color: var(--muted); }
 .tags { display: flex; gap: 5px; justify-content: flex-end; align-items: center; margin-top: 4px; }
 .tag { font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: var(--r-sm); white-space: nowrap; }
 .tag.search { border: 1px solid var(--ink); }
-.tag.hot { background: var(--amber-fill); color: #1a1400; }
+.tag.common { background: var(--gold); color: var(--surface); }
 .tag.limit { background: var(--amber-fill); color: #1a1400; }
 .tag.tech { background: var(--ink); color: var(--surface); }
 .empty-row { font-size: 13px; color: var(--muted); padding: 10px 8px; }
@@ -163,7 +176,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .fact { background: var(--surface); padding: 10px; }
 .fact small { display: block; font-size: 11.5px; color: var(--muted); }
 .fact b { font-size: 15px; font-weight: 700; }
-.fact b.amber { color: var(--amber); }
+.fact b.gold { color: var(--gold); }
 .check { margin-top: 16px; }
 .check h3 { margin: 0 0 6px; font-size: 14.5px; display: flex; justify-content: space-between; align-items: baseline; }
 .check h3 .ok { color: var(--up); } .check h3 .no { color: var(--muted); }
@@ -177,6 +190,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 
 .state { padding: 60px 0; text-align: center; color: var(--muted); }
 .foot { font-size: 12px; color: var(--muted); margin-top: 22px; line-height: 1.7; }
+.foot b { color: var(--gold); }
 .foot i { display: inline-block; width: 22px; height: 10px; border-radius: 3px; background: var(--up-weak); vertical-align: middle; margin-right: 6px; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -201,7 +215,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       <button class="chip" data-sort="cap" aria-pressed="false">대금비순</button>
       <span class="sep" aria-hidden="true"></span>
       <button class="chip" data-filter="leader" aria-pressed="false">주도주만</button>
-      <button class="chip" data-filter="hot" aria-pressed="false">대금비 10 이하</button>
+      <button class="chip" data-filter="common" aria-pressed="false">공통조건만</button>
     </div>
   </header>
 
@@ -210,7 +224,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       <div class="themes" id="themes"><div class="state">주도테마를 불러오는 중</div></div>
       <div class="foot">
         <div><i></i>막대 길이는 거래대금입니다. 6개 테마 전체에서 같은 기준으로 그립니다.</div>
-        <div>굵은 이름은 주도주(테마 5위 안, 네이버 검색 100위 안), 호박색 밑줄은 시가총액/거래대금 10 이하입니다.</div>
+        <div><i style="background:var(--gold-weak);box-shadow:inset 0 0 0 2px var(--gold)"></i><b>보라색은 공통조건 5개를 모두 만족한 종목입니다.</b> <span id="commonAt"></span> 보라색 거래대금은 KRX+NXT 합계입니다.</div>
+        <div>검색 순위가 붙은 종목은 주도주(테마 5위 안, 네이버 검색 100위 안)입니다.</div>
         <div>종목을 누르면 일봉과 기법 조건 판정을 볼 수 있습니다.</div>
       </div>
     </section>
@@ -226,7 +241,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 <script>
 (function () {
   const DATA_URL = "data/latest.json";
-  const state = { data: null, sort: "value", filter: { leader: false, hot: false }, open: new Set([1]) };
+  const state = { data: null, sort: "value", filter: { leader: false, common: false }, open: new Set([1]) };
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const eok = (v) => v >= 10000 ? (v / 10000).toFixed(1) + "조" : Math.round(v).toLocaleString("ko-KR") + "억";
@@ -238,7 +253,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   try {
     const saved = JSON.parse(localStorage.getItem("briefing-prefs") || "{}");
     if (saved.sort) state.sort = saved.sort;
-    if (saved.filter) state.filter = Object.assign(state.filter, saved.filter);
+    if (saved.filter) for (const k of Object.keys(state.filter)) state.filter[k] = !!saved.filter[k];
   } catch (e) {}
   const savePrefs = () => { try { localStorage.setItem("briefing-prefs", JSON.stringify({ sort: state.sort, filter: state.filter })); } catch (e) {} };
 
@@ -248,27 +263,37 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     $("#clock").textContent = d.time;
     $("#dateLabel").textContent = `${m}월 ${day}일 ${WD[dt.getDay()]}요일`;
     $("#subLabel").textContent = "등락률 50% + 거래대금 50%";
+    $("#commonAt").textContent = d.picksPending ? `${d.time} 기준이고 확정은 15:40입니다.` : "15:30 종가 기준입니다.";
     const n = d.gold.passed.length;  // 탭 배지 = 금쪽이 수
     const c = $("#pickCount"); c.textContent = n; c.classList.toggle("zero", n === 0);
+  }
+
+  // 공통조건: 15:40 전에는 카드와 같은 잠정 판정, 이후에는 종가로 확정된 금쪽이 목록
+  function commonOf(s) {
+    const d = state.data;
+    if (d.picksPending) return s.common ? { value: s.commonValue ?? s.value } : null;
+    const g = d.gold.passed.find((x) => x.code === s.code);
+    return g ? { value: g.value } : null;
   }
 
   function techPassed(s) { return (s.checks || []).filter((c) => c.name !== "공통조건" && c.passed).map((c) => c.name); }
 
   function stockRow(s, vmax) {
     const limit = s.rate >= 29.5;
-    const keep = (!state.filter.leader || s.leader) && (!state.filter.hot || s.hot);
+    const cm = commonOf(s);
+    const keep = (!state.filter.leader || s.leader) && (!state.filter.common || cm);
     if (!keep) return "";
     const w = Math.max(2, Math.min(100, (s.value / vmax) * 100));
     const tags = [];
     if (limit) tags.push('<span class="tag limit">상한가</span>');
     techPassed(s).forEach((t) => tags.push(`<span class="tag tech">${esc(t)}</span>`));
-    if (s.hot) tags.push(`<span class="tag hot num">대금비 ${s.capRatio}</span>`);
+    if (cm) tags.push('<span class="tag common">공통조건</span>');
     if (s.leader) tags.push(`<span class="tag search num">검색 ${s.search}위</span>`);
-    return `<button class="stock ${s.rate < 0 ? "neg" : ""}" data-code="${esc(s.code)}">
+    return `<button class="stock ${s.rate < 0 ? "neg" : ""} ${cm ? "common" : ""}" data-code="${esc(s.code)}">
       <span class="bar" style="width:${w}%"></span>
-      <span class="sname ${s.leader ? "lead" : ""} ${s.hot ? "hot" : ""}">${esc(s.name)}</span>
+      <span class="sname ${s.leader ? "lead" : ""}">${esc(s.name)}</span>
       <span class="srate num ${cls(s.rate)}">${limit ? "상한가" : pct(s.rate)}</span>
-      <span class="ssub num">${eok(s.value)} / ${eok(s.mcap)}</span>
+      <span class="ssub num">${eok(cm ? cm.value : s.value)} / ${eok(s.mcap)}</span>
       <span class="tags">${tags.join("")}</span>
     </button>`;
   }
@@ -388,15 +413,15 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     const [s, t] = findStock(code);
     if (!s) return;
     lastFocus = document.activeElement;
-    const sh = $("#sheet");
+    const cm = commonOf(s), sh = $("#sheet");
     sh.innerHTML = `<div class="sheet-in"><div class="grab"></div>
       <div class="sh-head"><div><h2 id="shName">${esc(s.name)}</h2><div class="code num">${esc(s.code)} · ${esc(t.name)} ${t.rank}위</div></div>
         <div><div class="sh-rate num ${cls(s.rate)}">${pct(s.rate)}</div></div></div>
       <div class="chart">${chartSVG(s)}<div class="legend"><span><i style="background:var(--amber)"></i>10일선</span><span><i style="background:var(--ink)"></i>20일선</span><span>최근 ${s.candles ? s.candles.length : 0}거래일</span></div></div>
       <div class="facts num">
-        <div class="fact"><small>거래대금</small><b>${eok(s.value)}</b></div>
-        <div class="fact"><small>시가총액</small><b>${eok(s.mcap)}</b></div>
-        <div class="fact"><small>대금비</small><b class="${s.hot ? "amber" : ""}">${s.capRatio ?? "-"}</b></div>
+        <div class="fact"><small>거래대금</small><b class="${cm ? "gold" : ""}">${eok(cm ? cm.value : s.value)}</b></div>
+        <div class="fact"><small>시가총액</small><b class="${cm ? "gold" : ""}">${eok(s.mcap)}</b></div>
+        <div class="fact"><small>공통조건</small><b class="${cm ? "gold" : ""}">${cm ? "충족" : "미충족"}</b></div>
         <div class="fact"><small>거래량 (전일 대비)</small><b>${s.volRatio != null ? s.volRatio + "배" : "-"}</b></div>
         <div class="fact"><small>네이버 검색</small><b>${s.search ? s.search + "위" : "100위 밖"}</b></div>
         <div class="fact"><small>주도주</small><b>${s.leader ? "예" : "아니오"}</b></div>
